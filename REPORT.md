@@ -167,7 +167,16 @@ Demo trong `docs/demo/`: ảnh đầu vào ở `docs/demo/input/`, kết quả l
 - `val_hccb` không đo được điều cần cải thiện: lỗi chính trên test nằm ở thiết kế nhãn và bao bì ngoài Ấn Độ, nơi recall Sprite trên test chỉ 0.30, trong khi trên val_hccb cả hai model đều khoảng 0.96.
 - Vì vậy **giữ A làm model đã chốt**. B **không được đo trên test**, vì chọn B chỉ dựa vào val_hccb là thiếu căn cứ, còn nhìn test để chọn thì vi phạm cách đo.
 
-**Bước tiếp theo đã chuẩn bị sẵn:** tạo `val_new` từ một bộ dữ liệu thứ ba ngoài Ấn Độ, khác cả HCCB lẫn bottle on shelves. `build_v2.py --extra-val … --extra-train …` sẽ gộp lớp theo tên và tự loại ảnh gần trùng với test. Sau đó so A, B và C (thêm dữ liệu ngoài Ấn Độ vào train) trên `val_new`. Chỉ model thắng rõ trên `val_new` mới được đo test một lần.
+**Thử tìm val cùng miền ngoài Ấn Độ (dừng lại, không dùng).** Để có `val_new` đại diện cho thị trường khác Ấn Độ, tôi đã tải qua Roboflow API hai bộ có đúng 3 lớp Coca-Cola, Fanta, Sprite:
+
+- [soda-bottles-fsod-mcbn v1](https://universe.roboflow.com/roboflow20temp/soda-bottles-fsod-mcbn): 686 ảnh, MIT.
+- [cola-fanta-sprite v4](https://universe.roboflow.com/cola-ddsw4/cola-fanta-sprite): 750 ảnh export nhưng chỉ có 301 ảnh gốc, CC BY 4.0.
+
+Khi vẽ nhãn lên ảnh để kiểm tra, cả hai bộ đều là **camera gắn trên nóc tủ, nhìn từ trên xuống**: chai nằm chồng lên nhau, ống kính mắt cá. Bộ thứ hai còn sót nhiều box. Kiểu ảnh này khác hẳn trường hợp dùng của app (chụp thẳng mặt kệ). Chọn model trên val như vậy sẽ ưu tiên model giỏi đếm chai nằm chồng, không phải model giỏi đếm chai trên kệ. Vì vậy tôi **không dùng hai bộ này làm val hay train**, và không train thử nghiệm C. Hai bộ khác có ảnh tủ mát (CoolD, cold-drink-detection) chỉ có 33–100 ảnh và có thể trùng nguồn Pakistan với test, nên cũng không dùng.
+
+Công cụ cho bước này vẫn giữ trong repo: `build_v2.py --extra-val … --extra-train …` gộp lớp theo tên (kể cả "cola") và tự loại ảnh gần trùng với test bằng hash 64 bit. Bước tiếp theo đúng là **tự chụp ảnh mặt kệ** ở vài cửa hàng để làm val và test cùng miền (mục 7), rồi so A, B và một model C có thêm dữ liệu trên val đó.
+
+Lưu ý: sau khi train B, `build_v2.py` được sửa lỗi trùng tên file (5 ảnh HCCB bị ghi đè khi build lần đầu), nên chạy lại script sẽ ra nhiều hơn tập B đã dùng khoảng 5 ảnh.
 
 App cũng được bổ sung hướng dẫn chụp (đứng thẳng trước kệ, 1–3 tầng mỗi ảnh) và cảnh báo khi chai trong ảnh quá nhỏ (trung vị chiều cao box < 6% chiều cao ảnh). Mình đã thử tự phát hiện ảnh chụp xiên bằng tỉ lệ chênh lệch chiều cao box nhưng không phân biệt được trên val (ảnh demo chụp xiên có tỉ lệ 1.59, thấp hơn trung vị val là 1.71, vì chai ở xa đã bị bỏ sót), nên bỏ cách này.
 

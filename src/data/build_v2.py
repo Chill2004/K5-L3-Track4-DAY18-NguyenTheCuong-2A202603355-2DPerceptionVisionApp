@@ -46,6 +46,10 @@ def extra_class(name: str) -> int | None:
     n = name.lower()
     if "pepsi" in n:
         return None
+    if "cola" in n:          # vd. lớp "cola" của bộ cola-fanta-sprite
+        return 0
+    if "spirte" in n:        # lỗi chính tả có trong một số bộ Roboflow
+        return 2
     return hccb_class(n)
 
 
@@ -68,12 +72,16 @@ def main() -> int:
         return any(bin(h ^ t).count("1") <= 6 for t in test_hashes)
 
     rows, boxes, dropped_dup = [], defaultdict(Counter), Counter()
+    used: set[str] = set()
 
     def put(split: str, src: str, stem: str, img: Path, bxs: list[list[float]], dataset: str) -> None:
         if near_test(img):
             dropped_dup[dataset] += 1
             return
-        name = f"{src}__{stem}"
+        name, k = f"{src}__{stem}", 2
+        while name in used:              # tên cắt ngắn có thể trùng: thêm hậu tố
+            name, k = f"{src}__{stem}-{k}", k + 1
+        used.add(name)
         for kind in ("images", "labels"):
             (OUT / kind / split).mkdir(parents=True, exist_ok=True)
         shutil.copy2(lp(img), OUT / "images" / split / f"{name}.jpg")
