@@ -1,0 +1,14 @@
+# Đo test một lần · 2026-12-02 12:31
+model: models/final.pt · ngưỡng conf (chọn trên val): 0.55 · IoU ghép box: 0.5
+số ảnh test: 148 · số box thật: 2622
+
+Kết quả test: mAP50 = 0.736
+mAP50-95 = 0.553
+Ở ngưỡng 0.55: precision = 0.842, recall = 0.620, F1 = 0.714
+MAE đếm mỗi (ảnh, nhãn hàng) = 2.613
+Cảnh báo sắp hết (<= 3 chai): precision = 0.717, recall = 0.950 trên 219 ca cần cảnh báo
+
+Theo lớp ở ngưỡng app:
+  coca    P = 0.838  R = 0.859  AP50 = 0.858  AP50-95 = 0.661  (1241 box)
+  fanta   P = 0.878  R = 0.544  AP50 = 0.702  AP50-95 = 0.535  (597 box)
+  sprite  P = 0.812  R = 0.298  AP50 = 0.648  AP50-95 = 0.464  (784 box)

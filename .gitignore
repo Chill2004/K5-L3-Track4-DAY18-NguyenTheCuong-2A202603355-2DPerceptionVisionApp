@@ -6,3 +6,6 @@ runs/
 .env
 dataset/labels/*.cache
 /yolo26n.pt
+dataset/downloads/
+dataset/raw/
+dataset/v2/

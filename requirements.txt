@@ -1,0 +1,5 @@
+# PyTorch: cài bản phù hợp GPU/CPU từ https://pytorch.org trước (lab dùng torch 2.5.1+cu121)
+ultralytics==8.4.225
+gradio==6.33.0
+Pillow
+numpy
